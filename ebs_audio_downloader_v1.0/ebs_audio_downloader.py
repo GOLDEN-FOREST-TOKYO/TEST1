@@ -15,10 +15,10 @@ from bs4 import BeautifulSoup
 from tkinter import filedialog, messagebox, ttk
 
 try:
-    import rookiepy
-    ROOKIEPY_AVAILABLE = True
+    import browser_cookie3
+    BROWSER_COOKIE3_AVAILABLE = True
 except ImportError:
-    ROOKIEPY_AVAILABLE = False
+    BROWSER_COOKIE3_AVAILABLE = False
 
 
 APP_NAME = "EBS 5단 오디오 다운로더"
@@ -104,18 +104,15 @@ class EBSClient:
         self._stop = False
 
     def load_chrome_cookies(self) -> bool:
-        if not ROOKIEPY_AVAILABLE:
-            self.log("[오류] rookiepy 미설치 → install.bat 실행 후 다시 시도하세요")
+        if not BROWSER_COOKIE3_AVAILABLE:
+            self.log("[오류] browser-cookie3 미설치 → install.bat 실행 후 다시 시도하세요")
             return False
         try:
-            cookies = rookiepy.chrome(["5dang.ebs.co.kr", "ebs.co.kr"])
-            for c in cookies:
-                self.session.cookies.set(
-                    c["name"], c["value"],
-                    domain=c.get("domain", "").lstrip(".")
-                )
-            self.log(f"[쿠키] Chrome 쿠키 {len(cookies)}개 로드")
-            return True
+            jar = browser_cookie3.chrome(domain_name=".ebs.co.kr")
+            self.session.cookies.update(jar)
+            count = sum(1 for _ in jar)
+            self.log(f"[쿠키] Chrome 쿠키 {count}개 로드")
+            return count > 0
         except Exception as exc:
             self.log(f"[쿠키 오류] {exc}")
             return False
